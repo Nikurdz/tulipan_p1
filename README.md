@@ -1,30 +1,30 @@
-# 🌻 Sunflower Online
+# 🌷 Tulip Online
 
-A beautiful, interactive sunflower drawing that brings Python's turtle graphics to the web using Brython.
+Una hermosa e interactiva animación de un tulipán que cobra vida en la web utilizando los gráficos de tortuga (turtle) de Python a través de Brython.
 
-<img src="https://github.com/user-attachments/assets/feb9a8e4-be5f-4a32-a814-a2f1f24614b7" width=75% height=75%>
+<img src="https://assets.puzzlefactory.com/puzzle/222/378/original.jpg" width=50% height=50% alt="Tulipán">
 
-## ✨ Features
+## ✨ Características
 
-- **Real-time Animation**: Watch the sunflower bloom step by step
-- **Speed Control**: Adjustable drawing speed (1-10)
-- **Responsive Design**: Works on desktop, tablet, and mobile
-- **Exact Replication**: Faithfully reproduces the original `sunflower.py` output
+- **Animación en tiempo real**: Observa cómo el tallo, las hojas y cada capa de pétalos florecen paso a paso de abajo hacia arriba.
+- **Control de velocidad**: Deslizador ajustable para cambiar la velocidad del dibujo (1-10) en cualquier momento.
+- **Diseño totalmente responsivo**: Optimizado para verse y funcionar a la perfección en computadoras de escritorio, tablets y dispositivos móviles.
+- **Geometría fluida**: Replicación exacta de curvas matemáticas para dar una forma orgánica y simétrica al tulipán.
 
-## 🚀 Live Demo
+## 🚀 Demo en Vivo
 
-[View the live demo here](https://sunflower-online.netlify.app/)
+[¡Puedes ver la página web en vivo aquí!](https://nikurdz.github.io/tulipan_p1/)
 
-## 🎮 How to Use
+## 🎮 Cómo Usar
 
-1. Set your preferred speed with the slider
-2. Click "ABRIR DIBUJO" to start the animation
-3. Watch the sunflower bloom in real-time
-4. Enjoy the message when complete! 😊
+1. Ajusta tu velocidad de preferencia con el deslizador (slider).
+2. Haz clic en el botón **"ABRIR TULIPÁN"** para iniciar la animación.
+3. Disfruta viendo cómo se dibuja el tulipán en tiempo real.
+4. ¡Descubre el mensaje especial cuando la flor esté completamente terminada! 😊
 
 ## 🛠️ Tech Stack
 
 - **Frontend**: HTML5 Canvas, CSS3, JavaScript
-- **Python Runtime**: Brython
-- **Graphics**: Custom turtle graphics implementation
-- **Design**: Responsive, minimalist UI with Outfit font
+- **Python Runtime**: Brython (Python en el navegador)
+- **Gráficos**: Implementación personalizada de lógica de vectores y curvas de Turtle
+- **Diseño**: Interfaz de usuario minimalista y responsiva con la tipografía Outfit
