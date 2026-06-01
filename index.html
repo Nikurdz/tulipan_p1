@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌷 Para ti</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/brython@3.12.0/brython.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/brython@3.12.0/brython_stdlib.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: #000000; color: #ffffff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-x: hidden; }
+        .container { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: 1000px; padding: 40px 20px; min-height: 100vh; }
+        .dog-gif { width: 420px; height: 420px; object-fit: cover; border-radius: 15px; border: 5px solid #FF1493; box-shadow: 0 8px 25px rgba(255, 20, 147, 0.5); transition: all 0.3s ease; margin-bottom: 5px; }
+        .dog-gif:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255, 20, 147, 0.5); }
+        .page-title { font-weight: 400; font-size: 2rem; text-align: center; margin-bottom: 20px; letter-spacing: 1px; color: #FF69B4; transition: opacity 0.5s ease; }
+        .initial-interface { display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.8s ease, transform 0.8s ease; }
+        .initial-interface.hidden { opacity: 0; pointer-events: none; transform: scale(0.9); }
+        .drawing-interface { display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100vh; position: fixed; top: 0; left: 0; background: #000000; opacity: 0; transition: opacity 0.8s ease; }
+        .drawing-interface.active { display: flex; opacity: 1; }
+        .canvas-container { margin: 0; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0; position: relative; }
+        #turtleCanvas { border: none; background: #000000; border-radius: 0; max-width: 100vw; max-height: 100vh; width: auto; height: auto; }
+        button { font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 1.1rem; padding: 18px 45px; margin: 30px 0; background: linear-gradient(135deg, #FF69B4, #C71585); color: #ffffff; border: none; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; letter-spacing: 2px; box-shadow: 0 6px 20px rgba(255, 105, 180, 0.4); animation: heartbeat 1.5s ease-in-out infinite; }
+        @keyframes heartbeat { 0% { transform: scale(1); box-shadow: 0 6px 20px rgba(255, 105, 180, 0.4); } 25% { transform: scale(1.05); box-shadow: 0 8px 25px rgba(255, 105, 180, 0.6); } 50% { transform: scale(1.1); box-shadow: 0 10px 30px rgba(255, 105, 180, 0.8); } 75% { transform: scale(1.05); box-shadow: 0 8px 25px rgba(255, 105, 180, 0.6); } 100% { transform: scale(1); box-shadow: 0 6px 20px rgba(255, 105, 180, 0.4); } }
+        button:hover { animation-play-state: paused; transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5); }
+        .speed-control { display: flex; flex-direction: column; align-items: center; margin-top: 20px; }
+        .speed-label { font-weight: 400; font-size: 1rem; color: rgba(255, 255, 255, 0.7); margin-bottom: 15px; }
+        .speed-slider { width: 180px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.2); outline: none; -webkit-appearance: none; margin-bottom: 10px; }
+        .speed-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #FF69B4; cursor: pointer; }
+        .speed-value { font-weight: 500; font-size: 1.2rem; color: #FF69B4; }
+        
+        /* AQUÍ ESTÁ EL CAMBIO PRINCIPAL PARA EL TEXTO */
+        .smile-text { 
+            position: absolute; 
+            top: 8%; /* Subimos el texto para que no choque con la flor */
+            left: 50%; 
+            transform: translateX(-50%) translateY(20px); 
+            font-weight: 400; 
+            font-size: 1.8rem; 
+            color: #FF69B4; 
+            text-align: center; 
+            opacity: 0; 
+            transition: opacity 0.5s ease, transform 0.5s ease; 
+            z-index: 10; 
+            text-shadow: 0px 4px 15px rgba(0, 0, 0, 0.9); /* Sombra oscura para máxima legibilidad */
+            width: 100%;
+        }
+        
+        .smile-text.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .smile-text .letter { display: inline-block; opacity: 0; transform: translateY(10px); animation: letterAppear 0.3s ease forwards; }
+        @keyframes letterAppear { to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body onload="brython()">
+    <div class="initial-interface" id="initialInterface">
+        <h1 class="page-title">Un tulipán para ti 🌷</h1>
+        <img src="assets/dog.jpg" alt="Perrito" class="dog-gif">
+        
+        <button onclick="startDrawing()">Abrir tulipán</button>
+        
+        <div class="speed-control">
+            <div class="speed-label">Velocidad de la flor:</div>
+            <input type="range" class="speed-slider" id="speedSlider" min="1" max="10" value="5">
+            <div class="speed-value" id="speedValue">5</div>
+        </div>
+    </div>
+
+    <div class="drawing-interface" id="drawingInterface">
+        <div class="canvas-container">
+            <canvas id="turtleCanvas" width="1000" height="1000"></canvas>
+        </div>
+        <div class="smile-text" id="smileText">porque sí, para ti :)</div>
+    </div>
+
+    <script type="text/python">
+        from browser import document, window
+        from browser.timer import set_timeout, clear_timeout
+        import math
+        
+        drawing_active = False
+        current_step = 0
+        drawing_timeout = None
+        drawing_speed = 5 
+        
+        canvas = document['turtleCanvas']
+        ctx = canvas.getContext('2d')
+        canvas_width = 1000
+        canvas_height = 1000
+        
+        math_x = 0
+        math_y = 0
+        turtle_heading = 0
+        turtle_pen_down = True
+        
+        def clear_canvas():
+            ctx.clearRect(0, 0, canvas_width, canvas_height)
+            ctx.fillStyle = 'black'
+            ctx.fillRect(0, 0, canvas_width, canvas_height)
+        
+        def set_color(color_str):
+            ctx.strokeStyle = color_str
+            ctx.fillStyle = color_str
+            ctx.lineCap = 'round'
+            ctx.lineJoin = 'round'
+        
+        def pen_up():
+            global turtle_pen_down
+            turtle_pen_down = False
+        
+        def pen_down():
+            global turtle_pen_down
+            turtle_pen_down = True
+        
+        def goto(x, y):
+            global math_x, math_y
+            
+            scale_factor = min(canvas_width, canvas_height) / 400
+            
+            scaled_x = canvas_width // 2 + x * scale_factor
+            scaled_y = canvas_height // 2 - y * scale_factor
+            
+            if turtle_pen_down:
+                ctx.beginPath()
+                prev_scaled_x = canvas_width // 2 + math_x * scale_factor
+                prev_scaled_y = canvas_height // 2 - math_y * scale_factor
+                ctx.moveTo(prev_scaled_x, prev_scaled_y)
+                ctx.lineTo(scaled_x, scaled_y)
+                ctx.stroke()
+            
+            math_x = x
+            math_y = y
+        
+        def right(angle):
+            global turtle_heading
+            turtle_heading -= angle
+        
+        def left(angle):
+            global turtle_heading
+            turtle_heading += angle
+            
+        def set_heading(angle):
+            global turtle_heading
+            turtle_heading = angle
+        
+        def circle(radius, extent=None):
+            global math_x, math_y, turtle_heading
+            if extent is None: extent = 360
+            
+            center_angle_rad = math.radians(turtle_heading + 90)
+            cx = math_x + radius * math.cos(center_angle_rad)
+            cy = math_y + radius * math.sin(center_angle_rad)
+            
+            start_angle_rad = math.radians(turtle_heading - 90)
+            
+            steps = max(10, int(abs(extent) / 2))
+            for i in range(1, steps + 1):
+                current_angle_rad = start_angle_rad + math.radians(extent * (i / steps))
+                next_x = cx + radius * math.cos(current_angle_rad)
+                next_y = cy + radius * math.sin(current_angle_rad)
+                goto(next_x, next_y)
+                
+            turtle_heading += extent
+
+        def draw_next():
+            global current_step, drawing_active, drawing_timeout
+            
+            try:
+                if not drawing_active: return
+                
+                if current_step == 0:
+                    set_color('#2E8B57')
+                    ctx.lineWidth = 10
+                    
+                    pen_up()
+                    goto(0, -180)
+                    pen_down()
+                    set_heading(90)
+                    goto(0, -20)
+                    
+                    pen_up()
+                    goto(0, -100)
+                    pen_down()
+                    ctx.lineWidth = 5
+                    set_heading(40)
+                    circle(100, 60)
+                    left(120)
+                    circle(100, 60)
+                    
+                    pen_up()
+                    goto(0, -120)
+                    pen_down()
+                    set_heading(80)
+                    circle(100, 60)
+                    left(120)
+                    circle(100, 60)
+                    
+                    current_step += 1
+                    delay = max(40, 200 - (drawing_speed * 15))
+                    drawing_timeout = set_timeout(draw_next, delay)
+                    return
+                
+                petal_index = current_step - 1
+                
+                if petal_index < 10:
+                    set_color('#C71585')
+                    i = petal_index
+                    total = 10
+                    axis_angle = 45 + (i * (90 / max(1, total - 1)))
+                    heading = axis_angle - 35
+                    radius = 100
+                elif petal_index < 22:
+                    set_color('#FF1493')
+                    i = petal_index - 10
+                    total = 12
+                    axis_angle = 55 + (i * (70 / max(1, total - 1)))
+                    heading = axis_angle - 35
+                    radius = 120
+                elif petal_index < 37:
+                    set_color('#FFB6C1')
+                    i = petal_index - 22
+                    total = 15
+                    axis_angle = 65 + (i * (50 / max(1, total - 1)))
+                    heading = axis_angle - 35
+                    radius = 140
+                else:
+                    drawing_active = False
+                    show_smile_text()
+                    return
+                
+                ctx.lineWidth = 3
+                pen_up()
+                goto(0, -20)
+                pen_down()
+                
+                set_heading(heading)
+                circle(radius, 70)
+                left(110)
+                circle(radius, 70)
+                
+                current_step += 1
+                delay = max(15, 120 - (drawing_speed * 10))
+                drawing_timeout = set_timeout(draw_next, delay)
+                
+            except Exception as e:
+                drawing_active = False
+        
+        def start_drawing():
+            global drawing_active, current_step, drawing_timeout, drawing_speed
+            
+            speed_slider = document['speedSlider']
+            drawing_speed = int(speed_slider.value)
+            
+            if drawing_timeout: clear_timeout(drawing_timeout)
+            
+            initial_interface = document['initialInterface']
+            drawing_interface = document['drawingInterface']
+            
+            initial_interface.classList.add('hidden')
+            
+            def show_drawing_interface():
+                drawing_interface.classList.add('active')
+            set_timeout(show_drawing_interface, 400)
+            
+            drawing_active = True
+            current_step = 0
+            clear_canvas()
+            
+            pen_up()
+            pen_down()
+            
+            def start_actual_drawing():
+                draw_next()
+            set_timeout(start_actual_drawing, 800)
+        
+        def show_smile_text():
+            smile_element = document['smileText']
+            smile_element.classList.add('visible')
+            text = "porque sí, para ti :)"
+            smile_element.innerHTML = ""
+            
+            for i, char in enumerate(text):
+                span = document.createElement('span')
+                if char == " ":
+                    span.innerHTML = "&nbsp;"
+                else:
+                    span.classList.add('letter')
+                    span.text = char
+                span.style.animationDelay = f"{i * 0.1}s"
+                smile_element.appendChild(span)
+        
+        def update_speed_display():
+            document['speedValue'].text = document['speedSlider'].value
+        
+        document['speedSlider'].bind('input', lambda e: update_speed_display())
+        window.startDrawing = start_drawing
+        
+        clear_canvas()
+        update_speed_display()
+    </script>
+
+    <script>
+        function startDrawing() {
+            if (window.startDrawing) {
+                window.startDrawing();
+            } else {
+                document.getElementById('output').innerHTML = '<p style="color: red;">❌ Sistema aún no está listo</p>';
+            }
+        }
+    </script>
+</body>
+</html>
